@@ -1,0 +1,80 @@
+{
+    "name": "compressor-app/compressor-laravel",
+    "description": "Official Laravel package for the Compressor API: compress, convert and resize images, video, audio and documents.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["compressor", "compression", "laravel", "image", "video", "audio", "pdf", "storage", "optimize"],
+    "homepage": "https://compressor.app",
+    "authors": [
+        {
+            "name": "Compressor",
+            "homepage": "https://compressor.app"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/compressor-app/compressor-laravel/issues",
+        "source": "https://github.com/compressor-app/compressor-laravel",
+        "docs": "https://compressor.app/docs/api/laravel"
+    },
+    "require": {
+        "php": "^8.2",
+        "compressor-app/compressor-php": "^0.1",
+        "guzzlehttp/guzzle": "^7.5 || ^8.0",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/filesystem": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/queue": "^12.0 || ^13.0",
+        "illuminate/routing": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "symfony/mime": "^7.0 || ^8.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.14",
+        "orchestra/testbench": "^10.8 || ^11.0",
+        "phpunit/phpunit": "^11.5.3 || ^12.5"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../compressor-php",
+            "options": {
+                "versions": {
+                    "compressor-app/compressor-php": "0.1.0"
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Compressor\\Laravel\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Compressor\\Laravel\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Compressor\\Laravel\\CompressorServiceProvider"
+            ],
+            "aliases": {
+                "Compressor": "Compressor\\Laravel\\Facades\\Compressor"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse",
+        "lint": "pint --test",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

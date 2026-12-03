@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}, ${{ matrix.stability }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3", "8.4", "8.5"]
+        laravel: ["12", "13"]
+        stability: [prefer-stable]
+        include:
+          - php: "8.2"
+            laravel: "12"
+            stability: prefer-stable
+          - php: "8.2"
+            laravel: "12"
+            stability: prefer-lowest
+          - php: "8.3"
+            laravel: "13"
+            stability: prefer-lowest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: compressor-laravel
+
+      # Until the PHP SDK is on Packagist it is installed from the repository
+      # next to this one. That repository is private for now, so this step
+      # needs the secret SDK_READ_TOKEN: a token that can read it.
+      - uses: actions/checkout@v4
+        with:
+          repository: compressor-app/compressor-php
+          path: compressor-php
+          token: ${{ secrets.SDK_READ_TOKEN || github.token }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        working-directory: compressor-laravel
+        run: composer validate --strict
+
+      - name: Install dependencies
+        working-directory: compressor-laravel
+        run: composer update --no-interaction --no-progress --prefer-dist --${{ matrix.stability }} --with "laravel/framework:^${{ matrix.laravel }}.0"
+
+      - name: Lint
+        if: matrix.stability == 'prefer-stable' && matrix.php == '8.4'
+        working-directory: compressor-laravel
+        run: vendor/bin/pint --test
+
+      - name: Type-check
+        if: matrix.stability == 'prefer-stable'
+        working-directory: compressor-laravel
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Test
+        working-directory: compressor-laravel
+        run: vendor/bin/phpunit

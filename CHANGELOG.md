@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - Unreleased
+
+### Added
+
+- `Compressor` facade over the PHP SDK: `upload` (also for uploaded files from a request), `fetch`, `jobs`, `account` and `client`.
+- `Compressor::disk()->compress()` and `->queue()` for files on a filesystem disk, with the `CompressFile` job and the `FileCompressed` and `FileCompressionFailed` events.
+- Webhook route with signature verification and duplicate detection, and the `WebhookReceived`, `CompressionCompleted` and `CompressionFailed` events.
+- `Compressor::fake()` with assertions for tests.
+- `compressor:check` Artisan command and a section in `php artisan about`.
+- Laravel 12 and 13.
