@@ -14,7 +14,7 @@
     "support": {
         "issues": "https://github.com/compressor-app/compressor-laravel/issues",
         "source": "https://github.com/compressor-app/compressor-laravel",
-        "docs": "https://compressor.app/docs/api/laravel"
+        "docs": "https://compressor.app/docs/api/integrations/laravel"
     },
     "require": {
         "php": "^8.2",

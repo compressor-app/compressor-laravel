@@ -3,7 +3,7 @@
 The official Laravel package for the [Compressor API](https://compressor.app/docs/api/getting-started).
 Compress, convert and resize images, video, audio, documents and other files: from a request, from a URL, or right where they are stored on a filesystem disk.
 
-[Documentation](https://compressor.app/docs/api/laravel) · [API reference](https://compressor.app/docs/api/getting-started) · [PHP SDK](https://github.com/compressor-app/compressor-php) · [API keys](https://app.compressor.app) · [Help](https://compressor.app/help)
+[Documentation](https://compressor.app/docs/api/integrations/laravel) · [API reference](https://compressor.app/docs/api/getting-started) · [PHP SDK](https://github.com/compressor-app/compressor-php) · [API keys](https://app.compressor.app) · [Help](https://compressor.app/help)
 
 > **Status:** 0.1.0, a pre-release. It is not on Packagist yet, and the interface may still change before 1.0.0.
 
