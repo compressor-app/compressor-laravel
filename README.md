@@ -1,11 +1,11 @@
 # Compressor for Laravel
 
+[![Packagist](https://img.shields.io/packagist/v/compressor-app/compressor-laravel.svg)](https://packagist.org/packages/compressor-app/compressor-laravel) [![CI](https://github.com/compressor-app/compressor-laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/compressor-app/compressor-laravel/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 The official Laravel package for the [Compressor API](https://compressor.app/docs/api/getting-started).
 Compress, convert and resize images, video, audio, documents and other files: from a request, from a URL, or right where they are stored on a filesystem disk.
 
 [Documentation](https://compressor.app/docs/api/integrations/laravel) · [API reference](https://compressor.app/docs/api/getting-started) · [PHP SDK](https://github.com/compressor-app/compressor-php) · [API keys](https://app.compressor.app) · [Help](https://compressor.app/help)
-
-> **Status:** 0.1.0, a pre-release. It is not on Packagist yet, and the interface may still change before 1.0.0.
 
 ```php
 use Compressor\Laravel\Facades\Compressor;
