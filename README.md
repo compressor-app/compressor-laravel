@@ -37,7 +37,7 @@ It is built on the [PHP SDK](https://github.com/compressor-app/compressor-php), 
 composer require compressor-app/compressor-laravel
 ```
 
-The service provider and the `Compressor` facade are registered automatically. Add your API key, and the webhook signing secret if you use webhooks, to `.env`. Both are on the API Keys page of the [dashboard](https://app.compressor.app):
+The service provider and the `Compressor` facade are registered automatically. Add your API key, and the webhook signing secret if you use webhooks, to `.env`. The key is on the API Keys page of the [dashboard](https://app.compressor.app), the signing secret on its Webhooks page:
 
 ```ini
 COMPRESSOR_API_KEY=your-api-key
