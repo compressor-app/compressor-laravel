@@ -179,7 +179,7 @@ $current = Compressor::jobs()->get($job->id);   // any status
 $done = Compressor::jobs()->wait($job->id);     // polls until completed
 ```
 
-To write results straight to your own bucket, use a [storage connector](https://compressor.app/docs/api/storage/aws-s3) with the `store` option. `Compressor::account()` returns the account behind the key and what is left of its quota.
+To write results straight to your own bucket, use a [storage connector](https://compressor.app/docs/api/storage) with the `store` option. `Compressor::account()` returns the account behind the key and what is left of its quota.
 
 For everything else the PHP SDK offers, `Compressor::client()` returns its client. It can also be injected: type-hint `Compressor\Client`.
 
