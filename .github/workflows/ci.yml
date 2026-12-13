@@ -52,6 +52,12 @@ jobs:
         working-directory: compressor-laravel
         run: composer validate --strict
 
+      # Pint needs PHP 8.3 and is only run on PHP 8.4.
+      - name: Leave Pint out
+        if: matrix.php == '8.2'
+        working-directory: compressor-laravel
+        run: composer remove --dev laravel/pint --no-update
+
       - name: Install dependencies
         working-directory: compressor-laravel
         run: composer update --no-interaction --no-progress --prefer-dist --${{ matrix.stability }} --with "laravel/framework:^${{ matrix.laravel }}.0"
