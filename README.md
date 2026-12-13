@@ -145,6 +145,84 @@ It is tried up to 3 times, but only when another attempt can help: a server erro
 
 The job waits while the file is processed, which can take minutes for a long video. Give the queue worker a `--timeout` and the connection a `retry_after` above the job's timeout of 960 seconds, or use [webhooks](#webhooks) for long jobs.
 
+## Media library
+
+With [spatie/laravel-medialibrary](https://github.com/spatie/laravel-medialibrary) 11.17 or later installed, the files of a media item can be compressed as they are added: the original, and each conversion once it has been generated. Turn it on in `.env`:
+
+```ini
+COMPRESSOR_MEDIA_LIBRARY=true
+```
+
+Nothing else changes in your code:
+
+```php
+$post->addMediaFromRequest('photo')->toMediaCollection('photos');
+```
+
+Each file is compressed in a queued job, on the queue of the `compressor.queue` setting, and keeps its name and its place. The `size` of the media item is updated, and the bytes saved are kept in its custom properties:
+
+```php
+$media->getCustomProperty('compressor.original');           // 184320
+$media->getCustomProperty('compressor.conversions.thumb');  // 2210
+```
+
+This covers every file type of the API, so videos, audio files and PDFs in a collection are compressed as well.
+
+Things to know:
+
+- An original is compressed after its conversions, so that they are made from the file as it was uploaded. It waits for them for at most `wait_for_conversions` seconds (120 by default). On the `sync` queue it does not wait.
+- A result that is not smaller is not written. The custom property is then `0`.
+- Responsive images are not compressed.
+- Options that convert to another format are refused, because a media item keeps its file name. Use a conversion of the media library for that: `->format('webp')`.
+
+The settings are in the `media_library` section of `config/compressor.php`:
+
+```php
+'media_library' => [
+    'enabled' => env('COMPRESSOR_MEDIA_LIBRARY', false),
+    'originals' => true,
+    'conversions' => true,
+    'collections' => [],               // only these collections; empty for all
+    'except_collections' => ['avatars'],
+    'options' => ['image' => ['compression' => 'high']],
+    'wait_for_conversions' => 120,
+],
+```
+
+To decide per file, register a closure in a service provider. It receives the media item and the name of the conversion, or `null` for the original:
+
+```php
+use Compressor\Laravel\MediaLibrary\MediaLibrary;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+
+MediaLibrary::compressWhen(fn (Media $media, ?string $conversion) => $media->size > 50_000);
+```
+
+Listen for the result:
+
+```php
+use Compressor\Laravel\MediaLibrary\Events\MediaCompressed;
+use Compressor\Laravel\MediaLibrary\Events\MediaCompressionFailed;
+
+Event::listen(function (MediaCompressed $event) {
+    $event->media;               // the media item
+    $event->conversion;          // "thumb", or null for the original
+    $event->file->savedBytes();  // 184320
+});
+
+Event::listen(function (MediaCompressionFailed $event) {
+    Log::warning("Could not compress media {$event->mediaId}", ['exception' => $event->exception]);
+});
+```
+
+The files that are already stored are queued by a command. It skips what was compressed before, and works whether `COMPRESSOR_MEDIA_LIBRARY` is on or not:
+
+```sh
+php artisan compressor:media-library --dry-run
+php artisan compressor:media-library --collection=photos --model="App\Models\Post"
+php artisan compressor:media-library --force
+```
+
 ## Uploads and URLs
 
 `upload()` sends a file and returns the finished job. It accepts what Laravel hands you: an uploaded file from a request, a path, a stream resource or an `SplFileInfo`.
@@ -339,8 +417,9 @@ $this->call('POST', route('compressor.webhook'), content: $payload, server: [
 | `webhook.middleware` | | `[]`, added after the signature check |
 | `webhook.tolerance` | | `300` seconds |
 | `webhook.deduplicate` | | `true` |
+| `media_library.enabled` | `COMPRESSOR_MEDIA_LIBRARY` | `false` |
 
-`php artisan about` shows whether the key and the signing secret are set.
+`php artisan about` shows whether the key and the signing secret are set. The other settings of the media library are described [above](#media-library).
 
 ## Support
 

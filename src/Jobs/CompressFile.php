@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Compressor\Laravel\Jobs;
 
-use Compressor\Exception\ApiException;
-use Compressor\Exception\JobFailedException;
 use Compressor\Laravel\Compressor;
 use Compressor\Laravel\Events\FileCompressionFailed;
-use Illuminate\Contracts\Filesystem\FileNotFoundException;
+use Compressor\Laravel\Jobs\Concerns\FailsWithoutRetry;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -18,6 +16,7 @@ use Illuminate\Foundation\Queue\Queueable;
  */
 class CompressFile implements ShouldQueue
 {
+    use FailsWithoutRetry;
     use Queueable;
 
     /** Attempts in total. Only failures that can pass are tried again. */
@@ -42,20 +41,9 @@ class CompressFile implements ShouldQueue
 
     public function handle(Compressor $compressor): void
     {
-        try {
+        $this->attempt(function () use ($compressor): void {
             $compressor->disk($this->disk)->compress($this->path, $this->options, $this->to, $this->toDisk);
-        } catch (ApiException $e) {
-            // A request the API refused will be refused again.
-            if ($e->status < 500 && ! in_array($e->status, [408, 409, 429], true)) {
-                $this->fail($e);
-
-                return;
-            }
-
-            throw $e;
-        } catch (JobFailedException|FileNotFoundException|\InvalidArgumentException $e) {
-            $this->fail($e);
-        }
+        });
     }
 
     /**

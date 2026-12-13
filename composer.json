@@ -33,7 +33,11 @@
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.14",
         "orchestra/testbench": "^10.8 || ^11.0",
-        "phpunit/phpunit": "^11.5.3 || ^12.5"
+        "phpunit/phpunit": "^11.5.3 || ^12.5",
+        "spatie/laravel-medialibrary": "^11.17"
+    },
+    "suggest": {
+        "spatie/laravel-medialibrary": "To compress the files of the media library as they are added (^11.17)."
     },
     "repositories": [
         {

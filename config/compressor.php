@@ -90,4 +90,35 @@ return [
         'deduplicate' => true,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Media Library
+    |--------------------------------------------------------------------------
+    |
+    | With spatie/laravel-medialibrary installed, the files of a media item
+    | can be compressed as they are added: the original, and each conversion
+    | once it has been generated. This happens on the queue set above, and a
+    | file keeps its name and its place.
+    |
+    | "collections" limits it to the collections named, "except_collections"
+    | leaves some out. "options" holds the settings of the API for all files,
+    | as in the API documentation; converting to another format is left to
+    | the conversions of the media library.
+    |
+    | An original is compressed after its conversions, so that they are made
+    | from the file as it was uploaded. "wait_for_conversions" is how many
+    | seconds it waits for them at most.
+    |
+    */
+
+    'media_library' => [
+        'enabled' => env('COMPRESSOR_MEDIA_LIBRARY', false),
+        'originals' => true,
+        'conversions' => true,
+        'collections' => [],
+        'except_collections' => [],
+        'options' => [],
+        'wait_for_conversions' => 120,
+    ],
+
 ];
