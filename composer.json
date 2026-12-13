@@ -3,7 +3,17 @@
     "description": "Official Laravel package for the Compressor API: compress, convert and resize images, video, audio and documents.",
     "type": "library",
     "license": "MIT",
-    "keywords": ["compressor", "compression", "laravel", "image", "video", "audio", "pdf", "storage", "optimize"],
+    "keywords": [
+        "compressor",
+        "compression",
+        "laravel",
+        "image",
+        "video",
+        "audio",
+        "pdf",
+        "storage",
+        "optimize"
+    ],
     "homepage": "https://compressor.app",
     "authors": [
         {
