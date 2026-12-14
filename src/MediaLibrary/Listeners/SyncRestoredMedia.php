@@ -18,10 +18,15 @@ class SyncRestoredMedia
 
     public function handle(FileRestored $event): void
     {
-        $candidates = $this->mediaLibrary->model()::query()
-            ->where('disk', $event->disk)
-            ->where('file_name', basename($event->path))
-            ->get();
+        // The media library can be installed without being used: then there is no table to look in.
+        $candidates = rescue(
+            fn () => $this->mediaLibrary->model()::query()
+                ->where('disk', $event->disk)
+                ->where('file_name', basename($event->path))
+                ->get(),
+            [],
+            false,
+        );
 
         foreach ($candidates as $media) {
             /** @var Media $media */

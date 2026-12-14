@@ -69,6 +69,17 @@ class HistoryTest extends TestCase
         $this->assertFalse(Compressor::disk('s3')->restore('photos/1.jpg'));
     }
 
+    public function test_a_restore_works_when_the_media_library_is_installed_but_not_used(): void
+    {
+        Storage::disk('s3')->put('1.jpg', str_repeat('a', 1000));
+        Compressor::fake([['contents' => 'small']]);
+        Compressor::disk('s3')->compress('1.jpg');
+
+        // The package of the media library is there, its table is not.
+        $this->assertTrue(Compressor::disk('s3')->restore('1.jpg'));
+        $this->assertSame(1000, Storage::disk('s3')->size('1.jpg'));
+    }
+
     public function test_compressing_again_keeps_the_first_original(): void
     {
         Storage::disk('s3')->put('1.jpg', str_repeat('a', 1000));
