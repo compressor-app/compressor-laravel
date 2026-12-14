@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0](https://github.com/compressor-app/compressor-laravel/compare/v0.2.0...v0.3.0) (2026-12-14)
+
+
+### Features
+
+* a history of compressed files, kept originals and restore ([5206da8](https://github.com/compressor-app/compressor-laravel/commit/5206da84bfe35fba1bbbd57963681a5e02e6821f))
+* history records remember their owner, for applications with teams or tenants ([a701bd5](https://github.com/compressor-app/compressor-laravel/commit/a701bd5e9225e9659f7c5a0281c85df21de20658))
+
+
+### Bug Fixes
+
+* a restore no longer fails when the media library is installed without its table ([17cfdae](https://github.com/compressor-app/compressor-laravel/commit/17cfdae7348e6dbf857fe8531274c81ff5f4a6d3))
+
 ## [0.2.0](https://github.com/compressor-app/compressor-laravel/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
