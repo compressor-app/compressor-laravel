@@ -8,9 +8,12 @@ use Compressor\Exception\InternalServerException;
 use Compressor\Laravel\Events\FileRestored;
 use Compressor\Laravel\Facades\Compressor;
 use Compressor\Laravel\Models\Compression;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class HistoryTest extends TestCase
@@ -155,6 +158,47 @@ class HistoryTest extends TestCase
         $this->assertStringContainsString('The API is down.', (string) $record->error);
     }
 
+    public function test_a_file_gets_the_current_owner_and_keeps_it(): void
+    {
+        Schema::create('teams', fn (Blueprint $table) => $table->id());
+        $first = Team::create();
+        $second = Team::create();
+
+        Queue::fake();
+        Storage::disk('s3')->put('1.jpg', str_repeat('a', 1000));
+        Storage::disk('s3')->put('2.jpg', str_repeat('a', 1000));
+
+        Compressor::history()->resolveOwnerUsing(fn () => $first);
+        Compressor::disk('s3')->queue('1.jpg');
+
+        // The job runs later, where there is no current owner; another request has another one.
+        Compressor::history()->resolveOwnerUsing(null);
+        Compressor::fake([['contents' => str_repeat('s', 400)], ['contents' => str_repeat('s', 100)]]);
+        Compressor::disk('s3')->compress('1.jpg');
+
+        Compressor::history()->resolveOwnerUsing(fn () => $second);
+        Compressor::disk('s3')->compress('2.jpg');
+        Compressor::disk('s3')->compress('1.jpg');
+
+        $this->assertTrue(Compressor::disk('s3')->history('1.jpg')->isOwnedBy($first));
+        $this->assertTrue(Compressor::disk('s3')->history('1.jpg')->owner->is($first));
+        $this->assertTrue(Compressor::disk('s3')->history('2.jpg')->isOwnedBy($second));
+
+        $this->assertSame(['1.jpg'], Compression::query()->ownedBy($first)->pluck('path')->all());
+        $this->assertSame(900, Compressor::history()->totals($second)['saved']);
+        $this->assertSame(2, Compressor::history()->totals()['files']);
+    }
+
+    public function test_a_file_compressed_without_an_owner_has_none(): void
+    {
+        Storage::disk('s3')->put('1.jpg', str_repeat('a', 1000));
+        Compressor::fake([['contents' => 'small']]);
+
+        Compressor::disk('s3')->compress('1.jpg');
+
+        $this->assertFalse(Compressor::disk('s3')->history('1.jpg')->hasOwner());
+    }
+
     public function test_originals_are_not_kept_when_that_is_turned_off(): void
     {
         config(['compressor.originals.keep' => false]);
@@ -204,4 +248,11 @@ class HistoryTest extends TestCase
         $this->assertFalse(Compressor::disk('s3')->history('here.jpg')->hasOriginal());
         $this->assertSame(995, Compressor::disk('s3')->history('here.jpg')->saved);
     }
+}
+
+class Team extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = [];
 }

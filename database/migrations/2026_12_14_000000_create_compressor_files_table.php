@@ -28,9 +28,14 @@ return new class extends Migration
             $table->string('original_disk', 64)->nullable();
             $table->string('original_path', 600)->nullable();
             $table->timestamp('compressed_at')->nullable()->index();
+
+            // Who the file belongs to, where an application has owners: a team, a tenant.
+            $table->string('owner_type')->nullable();
+            $table->string('owner_id', 64)->nullable();
             $table->timestamps();
 
             $table->unique(['disk', 'path']);
+            $table->index(['owner_type', 'owner_id']);
         });
     }
 

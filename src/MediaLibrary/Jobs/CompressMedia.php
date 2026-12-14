@@ -98,6 +98,11 @@ class CompressMedia implements ShouldQueue
 
             $this->record($media, $file);
 
+            if ($this->conversion !== null) {
+                // A conversion is made in a queued job, where nobody is the current owner.
+                $compressor->history()->inheritOwner($disk, $path, $media->disk, $media->getPathRelativeToRoot());
+            }
+
             event(new MediaCompressed($media, $this->conversion, $file));
         });
     }

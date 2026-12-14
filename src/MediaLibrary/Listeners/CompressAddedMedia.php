@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Compressor\Laravel\MediaLibrary\Listeners;
 
+use Compressor\Laravel\History;
 use Compressor\Laravel\MediaLibrary\Jobs\CompressMedia;
 use Compressor\Laravel\MediaLibrary\MediaLibrary;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -23,6 +24,9 @@ class CompressAddedMedia
         if (! $this->mediaLibrary->enabled() || ! $this->mediaLibrary->compresses($event->media)) {
             return;
         }
+
+        // Recorded now, during the request, so that the file gets its owner.
+        app(History::class)->queued($event->media->disk, $event->media->getPathRelativeToRoot());
 
         CompressMedia::forMedia($event->media, waitUntil: time() + $this->mediaLibrary->waitForConversions())
             ->afterCommit();

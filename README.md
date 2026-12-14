@@ -178,6 +178,15 @@ Compressor::disk('s3')->restore('photos/1.jpg'); // true when the original was p
 
 A file is not restored when it changed after it was compressed, for example when a new file was uploaded under the same name. Restoring dispatches `Compressor\Laravel\Events\FileRestored`. A media item of the media library gets its size back.
 
+In an application where files belong to someone, such as a team or a tenant, tell the history who that is, and each file remembers its owner from the moment it is first queued or compressed in a request:
+
+```php
+Compressor::history()->resolveOwnerUsing(fn () => auth()->user()?->currentTeam);
+
+Compression::query()->ownedBy($team)->get();
+Compressor::history()->totals($team);
+```
+
 Originals take space. To stop keeping them, set `COMPRESSOR_KEEP_ORIGINALS=false`; to keep them elsewhere, set `COMPRESSOR_ORIGINALS_DISK`. This command forgets files that are no longer on their disk, and with `--originals` deletes every kept original:
 
 ```bash

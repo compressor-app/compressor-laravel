@@ -6,6 +6,7 @@ namespace Compressor\Laravel\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -24,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $original_disk
  * @property string|null $original_path
  * @property Carbon|null $compressed_at
+ * @property string|null $owner_type
+ * @property string|null $owner_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -81,11 +84,45 @@ class Compression extends Model
     }
 
     /**
+     * Who the file belongs to: a team or a tenant, in applications that have them.
+     *
+     * @return MorphTo<Model, $this>
+     */
+    public function owner(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function hasOwner(): bool
+    {
+        return $this->owner_type !== null && $this->owner_id !== null;
+    }
+
+    /**
+     * Whether the file belongs to this owner.
+     */
+    public function isOwnedBy(Model $owner): bool
+    {
+        return $this->owner_type === $owner->getMorphClass() && $this->owner_id === (string) $owner->getKey();
+    }
+
+    /**
      * The name of the file, without its folders.
      */
     public function name(): string
     {
         return basename($this->path);
+    }
+
+    /**
+     * Only the files of one owner.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeOwnedBy(Builder $query, Model $owner): Builder
+    {
+        return $query->where('owner_type', $owner->getMorphClass())->where('owner_id', (string) $owner->getKey());
     }
 
     /**
