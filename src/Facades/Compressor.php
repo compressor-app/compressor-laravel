@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Compressor\Service\JobsService jobs()
  * @method static \Compressor\Account account()
  * @method static \Compressor\Laravel\Disk disk(string|null $name = null)
+ * @method static \Compressor\Laravel\History history()
  * @method static string webhookUrl()
  * @method static \Compressor\Job verifyWebhook(string $payload, string $signatureHeader)
  * @method static \Compressor\Client client()

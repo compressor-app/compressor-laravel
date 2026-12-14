@@ -6,10 +6,13 @@ namespace Compressor\Laravel;
 
 use Compressor\Client;
 use Compressor\Laravel\Console\CheckCommand;
+use Compressor\Laravel\Console\PruneCommand;
+use Compressor\Laravel\Events\FileRestored;
 use Compressor\Laravel\Http\Controllers\WebhookController;
 use Compressor\Laravel\Http\Middleware\VerifyWebhookSignature;
 use Compressor\Laravel\MediaLibrary\Console\CompressMediaCommand;
 use Compressor\Laravel\MediaLibrary\Listeners\CompressAddedMedia;
+use Compressor\Laravel\MediaLibrary\Listeners\SyncRestoredMedia;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Event;
@@ -25,6 +28,7 @@ class CompressorServiceProvider extends ServiceProvider
 
         $this->app->singleton(Compressor::class, fn ($app) => new Compressor($app));
         $this->app->alias(Compressor::class, 'compressor');
+        $this->app->singleton(History::class);
 
         // The client of the PHP SDK can be type-hinted as well.
         $this->app->bind(Client::class, fn ($app) => $app->make(Compressor::class)->client());
@@ -33,6 +37,7 @@ class CompressorServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerWebhookRoute();
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->registerMediaLibrary();
 
         if ($this->app->runningInConsole()) {
@@ -40,8 +45,13 @@ class CompressorServiceProvider extends ServiceProvider
                 __DIR__.'/../config/compressor.php' => config_path('compressor.php'),
             ], 'compressor-config');
 
+            $this->publishes([
+                __DIR__.'/../database/migrations' => database_path('migrations'),
+            ], 'compressor-migrations');
+
             $this->commands([
                 CheckCommand::class,
+                PruneCommand::class,
                 ...($this->hasMediaLibrary() ? [CompressMediaCommand::class] : []),
             ]);
 
@@ -63,6 +73,7 @@ class CompressorServiceProvider extends ServiceProvider
     {
         if ($this->hasMediaLibrary()) {
             Event::subscribe(CompressAddedMedia::class);
+            Event::listen(FileRestored::class, SyncRestoredMedia::class);
         }
     }
 

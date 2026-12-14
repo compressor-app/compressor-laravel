@@ -8,6 +8,7 @@ use Compressor\Exception\CompressorException;
 use Compressor\FileInput;
 use Compressor\Job;
 use Compressor\Laravel\Jobs\CompressFile;
+use Compressor\Laravel\Models\Compression;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Contracts\Filesystem\Filesystem;
@@ -59,6 +60,20 @@ class Disk
             }
         }
 
+        try {
+            return $this->run($path, $options, $to, $toDisk);
+        } catch (\Throwable $exception) {
+            $this->compressor->history()->failed($this->name, $path, $exception);
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    protected function run(string $path, array $options, ?string $to, ?string $toDisk): CompressedFile
+    {
         $source = $this->filesystems->disk($this->name);
         $stream = $source->readStream($path);
 
@@ -82,11 +97,16 @@ class Disk
         $written = ! ($replaces && ($job->savedBytes ?? 0) <= 0);
 
         if ($written) {
+            if ($replaces) {
+                $this->compressor->history()->keepOriginal($this->name, $path);
+            }
+
             $this->write($source, $path, $this->filesystems->disk($targetDisk), $targetPath, $job);
         }
 
         $file = new CompressedFile($targetDisk, $targetPath, $this->name, $path, $job, $written);
 
+        $this->compressor->history()->record($file);
         $this->compressor->compressed($file);
 
         return $file;
@@ -100,7 +120,31 @@ class Disk
      */
     public function queue(string $path, array $options = [], ?string $to = null, ?string $toDisk = null): PendingDispatch
     {
+        $this->compressor->history()->queued($this->name, $path);
+
         return CompressFile::dispatch($this->name, $path, $options, $to, $toDisk);
+    }
+
+    /**
+     * What is recorded about a file: its status, the sizes before and after,
+     * and whether its original is kept. Null for a file that was never
+     * compressed, and when the history is off.
+     */
+    public function history(string $path): ?Compression
+    {
+        return $this->compressor->history()->find($this->name, $path);
+    }
+
+    /**
+     * Puts a compressed file back to the original that was kept.
+     *
+     * @return bool False when no original is kept, or the file changed since it was compressed.
+     */
+    public function restore(string $path): bool
+    {
+        $record = $this->history($path);
+
+        return $record !== null && $this->compressor->history()->restore($record);
     }
 
     /**

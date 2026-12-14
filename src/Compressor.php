@@ -93,6 +93,14 @@ class Compressor
     }
 
     /**
+     * What was compressed: the savings, and the originals that are kept.
+     */
+    public function history(): History
+    {
+        return $this->app->make(History::class);
+    }
+
+    /**
      * The address the API posts webhook deliveries to.
      *
      * @throws \LogicException When there is neither a webhook route nor a configured URL.

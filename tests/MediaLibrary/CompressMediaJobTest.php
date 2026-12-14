@@ -184,6 +184,30 @@ class CompressMediaJobTest extends MediaLibraryTestCase
     /**
      * A media item with its conversion, added without compressing anything.
      */
+    public function test_restoring_the_original_gives_the_media_item_its_size_back(): void
+    {
+        (require __DIR__.'/../../database/migrations/2026_12_14_000000_create_compressor_files_table.php')->up();
+        Storage::fake('local');
+
+        $media = $this->stored();
+        $path = $media->getPathRelativeToRoot();
+        $before = Storage::disk('media')->get($path);
+        Compressor::fake([['contents' => 'tiny']]);
+
+        $this->handle(new CompressMedia($media->getKey()));
+
+        $this->assertSame(4, $media->refresh()->size);
+        $this->assertSame(strlen($before) - 4, Compressor::disk('media')->history($path)->saved);
+
+        $this->assertTrue(Compressor::disk('media')->restore($path));
+
+        $media->refresh();
+
+        $this->assertSame($before, Storage::disk('media')->get($path));
+        $this->assertSame(strlen($before), $media->size);
+        $this->assertFalse($media->hasCustomProperty('compressor.original'));
+    }
+
     protected function stored(): Media
     {
         return $this->quiet(fn () => $this->add()->refresh());

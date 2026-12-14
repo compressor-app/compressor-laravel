@@ -63,6 +63,36 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | History And Originals
+    |--------------------------------------------------------------------------
+    |
+    | Every file compressed on a disk is recorded in the table
+    | "compressor_files", which "php artisan migrate" creates: the sizes
+    | before and after, and failures. Compressor::history()->totals() and
+    | Compressor::disk()->history($path) read it.
+    |
+    | With "originals.keep" on, a file is copied to the disk and path below
+    | before compression replaces it, and Compressor::disk()->restore($path)
+    | puts it back. Originals take space: turn this off, or delete them with
+    | "php artisan compressor:prune --originals", when you do not need them.
+    |
+    | Without the table nothing is recorded and no originals are kept.
+    |
+    */
+
+    'history' => [
+        'enabled' => env('COMPRESSOR_HISTORY', true),
+        'connection' => env('COMPRESSOR_HISTORY_CONNECTION'),
+    ],
+
+    'originals' => [
+        'keep' => env('COMPRESSOR_KEEP_ORIGINALS', true),
+        'disk' => env('COMPRESSOR_ORIGINALS_DISK', 'local'),
+        'path' => 'compressor/originals',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Webhooks
     |--------------------------------------------------------------------------
     |

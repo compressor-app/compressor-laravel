@@ -21,5 +21,6 @@ abstract class TestCase extends Orchestra
         $app['config']->set('compressor.key', 'test-key');
         $app['config']->set('compressor.webhook.secret', self::SECRET);
         $app['config']->set('cache.default', 'array');
+        $app['config']->set('database.default', 'testing');
     }
 }

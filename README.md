@@ -145,6 +145,47 @@ It is tried up to 3 times, but only when another attempt can help: a server erro
 
 The job waits while the file is processed, which can take minutes for a long video. Give the queue worker a `--timeout` and the connection a `retry_after` above the job's timeout of 960 seconds, or use [webhooks](#webhooks) for long jobs.
 
+## Savings, originals and restore
+
+The package keeps a record of every file it compresses on a disk, in the table `compressor_files`. Create it once:
+
+```bash
+php artisan migrate
+```
+
+Read what was saved, for one file or in total:
+
+```php
+$record = Compressor::disk('s3')->history('photos/1.jpg');
+
+$record->status;        // queued, compressed, unchanged, failed or restored
+$record->original_size; // bytes before
+$record->size;          // bytes now
+$record->saved;         // bytes saved
+$record->percent();     // 66
+
+Compressor::history()->totals();
+// ['files' => 120, 'before' => 91000000, 'after' => 34000000, 'saved' => 57000000, 'percent' => 63, 'originals' => 120]
+```
+
+The records are `Compressor\Laravel\Models\Compression` models, so they can be queried like any other.
+
+Before compression replaces a file, the file is copied to `compressor/originals` on the `local` disk. That makes compression reversible:
+
+```php
+Compressor::disk('s3')->restore('photos/1.jpg'); // true when the original was put back
+```
+
+A file is not restored when it changed after it was compressed, for example when a new file was uploaded under the same name. Restoring dispatches `Compressor\Laravel\Events\FileRestored`. A media item of the media library gets its size back.
+
+Originals take space. To stop keeping them, set `COMPRESSOR_KEEP_ORIGINALS=false`; to keep them elsewhere, set `COMPRESSOR_ORIGINALS_DISK`. This command forgets files that are no longer on their disk, and with `--originals` deletes every kept original:
+
+```bash
+php artisan compressor:prune --originals
+```
+
+Without the table, or with `COMPRESSOR_HISTORY=false`, nothing is recorded and no originals are kept. Compression works the same.
+
 ## Media library
 
 With [spatie/laravel-medialibrary](https://github.com/spatie/laravel-medialibrary) 11.17 or later installed, the files of a media item can be compressed as they are added: the original, and each conversion once it has been generated. Turn it on in `.env`:
@@ -410,6 +451,11 @@ $this->call('POST', route('compressor.webhook'), content: $payload, server: [
 | `disk` | `COMPRESSOR_DISK` | The default disk of the application |
 | `queue.connection` | `COMPRESSOR_QUEUE_CONNECTION` | The default connection |
 | `queue.name` | `COMPRESSOR_QUEUE` | The default queue |
+| `history.enabled` | `COMPRESSOR_HISTORY` | `true` |
+| `history.connection` | `COMPRESSOR_HISTORY_CONNECTION` | The default connection |
+| `originals.keep` | `COMPRESSOR_KEEP_ORIGINALS` | `true` |
+| `originals.disk` | `COMPRESSOR_ORIGINALS_DISK` | `local` |
+| `originals.path` | | `compressor/originals` |
 | `webhook.secret` | `COMPRESSOR_WEBHOOK_SECRET` | |
 | `webhook.path` | `COMPRESSOR_WEBHOOK_PATH` | `compressor/webhook` |
 | `webhook.url` | `COMPRESSOR_WEBHOOK_URL` | The URL of the route |
