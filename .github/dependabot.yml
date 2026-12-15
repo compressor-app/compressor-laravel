@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Composer has no entry: a library has no lock file, and every CI run
+  # installs the newest versions that composer.json allows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # New versions wait a week, so that a compromised release is found first.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

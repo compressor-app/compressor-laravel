@@ -29,20 +29,20 @@ jobs:
             laravel: "13"
             stability: prefer-lowest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: compressor-laravel
 
       # Until the PHP SDK is on Packagist it is installed from the repository
       # next to this one. That repository is private for now, so this step
       # needs the secret SDK_READ_TOKEN: a token that can read it.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: compressor-app/compressor-php
           path: compressor-php
           token: ${{ secrets.SDK_READ_TOKEN || github.token }}
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none

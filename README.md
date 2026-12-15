@@ -480,6 +480,8 @@ $this->call('POST', route('compressor.webhook'), content: $payload, server: [
 
 Questions and bug reports are welcome in this repository's issues, or through the [Help Center](https://compressor.app/help). When reporting a failed request, include the request ID from the exception.
 
+To report a security problem, see [SECURITY.md](https://github.com/compressor-app/compressor-laravel/blob/main/SECURITY.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
